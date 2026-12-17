@@ -59,7 +59,7 @@ async function open(t, mode, path) {
   assert.equal(response.status(), 200);
   if (path !== 'index.html') {
     await page.waitForFunction(() => document.querySelector('#root')?.dataset.vueVersion?.startsWith('3.'));
-    assert.equal(await page.locator('#root').getAttribute('data-vue-version'), '3.5.44');
+    assert.equal(await page.locator('#root').getAttribute('data-vue-version'), '3.5.47');
   }
   return page;
 }
