@@ -6,6 +6,7 @@ import { createServer, preview } from 'vite';
 let browser;
 let development;
 let production;
+let pages;
 const origins = {};
 const paths = {
   starter: '01-vue/vue.html',
@@ -21,12 +22,15 @@ before(async () => {
   origins.development = `http://127.0.0.1:${development.httpServer.address().port}/`;
   production = await preview({ preview: { host: '127.0.0.1', port: 0 } });
   origins.production = `http://127.0.0.1:${production.httpServer.address().port}/`;
+  pages = await preview({ base: '/vue-examples/', preview: { host: '127.0.0.1', port: 0 } });
+  origins.pages = `http://127.0.0.1:${pages.httpServer.address().port}/vue-examples/`;
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
 });
 
 after(async () => {
   await browser?.close();
   await development?.close();
+  await pages?.close();
   if (production) {
     await new Promise((resolve, reject) => production.httpServer.close(error => error ? reject(error) : resolve()));
   }
@@ -194,3 +198,14 @@ for (const mode of ['development', 'production']) {
     assert.equal(await remove.isDisabled(), false);
   });
 }
+
+test('Pages: reload a Chinese lesson below the repository path and return home', async t => {
+  const page = await open(t, 'pages', paths.weather);
+  await page.reload();
+  await page.waitForSelector('#root[data-vue-version]');
+  assert.equal(decodeURI(new URL(page.url()).pathname), '/vue-examples/' + paths.weather);
+  await page.getByRole('link', { name: '← 所有範例', exact: true }).click();
+  await page.waitForSelector('nav li');
+  assert.match(new URL(page.url()).pathname, /^\/vue-examples\/(index\.html)?$/);
+  assert.equal(await page.locator('nav li').count(), 5);
+});
