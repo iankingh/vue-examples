@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import manifest from '../package.json' with { type: 'json' };
 import { chromium } from 'playwright';
 import { createServer, preview } from 'vite';
 
@@ -63,7 +64,7 @@ async function open(t, mode, path) {
   assert.equal(response.status(), 200);
   if (path !== 'index.html') {
     await page.waitForFunction(() => document.querySelector('#root')?.dataset.vueVersion?.startsWith('3.'));
-    assert.equal(await page.locator('#root').getAttribute('data-vue-version'), '3.5.47');
+    assert.equal(await page.locator('#root').getAttribute('data-vue-version'), manifest.dependencies.vue);
   }
   return page;
 }
